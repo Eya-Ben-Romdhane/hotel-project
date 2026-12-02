@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -98,6 +99,45 @@ class AdminController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | Bookings Management
+    |--------------------------------------------------------------------------
+    */
+
+    public function bookings()
+    {
+        $data = Booking::all();
+
+        return view('admin.booking', compact('data'));
+    }
+
+    public function delete_booking($id)
+    {
+        $data = Booking::findOrFail($id);
+        $data->delete();
+
+        return redirect()->back();
+    }
+
+    public function approve_book($id)
+    {
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'approved';
+        $booking->save();
+
+        return redirect()->back();
+    }
+
+    public function reject_book($id)
+    {
+        $booking = Booking::findOrFail($id);
+        $booking->status = 'rejected';
+        $booking->save();
+
+        return redirect()->back();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | Helpers
     |--------------------------------------------------------------------------
     */
@@ -117,5 +157,4 @@ class AdminController extends Controller
             $room->image = $imageName;
         }
     }
-    
 }

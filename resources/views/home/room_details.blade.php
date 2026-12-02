@@ -10,12 +10,16 @@
         background-color: #f8f9fa;
       }
 
-      .room_detail_card {
+      .room_detail_card,
+      .booking_side_card {
         background: #ffffff;
         border-radius: 12px;
-        overflow: hidden;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
         border: 1px solid #eceef2;
+      }
+
+      .room_detail_card {
+        overflow: hidden;
         margin-bottom: 25px;
       }
 
@@ -93,54 +97,71 @@
       }
 
       .booking_side_card {
-        background: #ffffff;
-        border-radius: 12px;
         padding: 26px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        border: 1px solid #eceef2;
       }
 
-      .booking_side_title {
-        font-size: 20px;
+      .booking_title {
+        font-size: 28px;
         font-weight: 700;
         color: #1f2937;
-        margin-bottom: 10px;
-      }
-
-      .booking_side_sub {
-        font-size: 14px;
-        color: #6b7280;
         margin-bottom: 18px;
-        line-height: 1.6;
       }
 
-      .summary_row {
-        display: flex;
-        justify-content: space-between;
-        padding: 10px 0;
-        border-bottom: 1px dashed #e5e7eb;
-        font-size: 14px;
+      .booking_field {
+        padding-top: 14px;
+      }
+
+      .booking_field label {
+        display: inline-block;
+        width: 100%;
+        font-weight: 600;
         color: #374151;
+        margin-bottom: 6px;
       }
 
-      .summary_row:last-of-type {
-        border-bottom: none;
-        margin-bottom: 16px;
+      .booking_field input {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+      }
+
+      .booking_submit {
+        padding-top: 22px;
+      }
+
+      .btn_book_room {
+        background-color: #0ea5e9;
+        border: none;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .btn_book_room:hover {
+        background-color: #0284c7;
+      }
+
+      .error_list {
+        color: #dc2626;
+        padding-left: 18px;
+        margin-bottom: 14px;
+        font-size: 14px;
       }
     </style>
   </head>
   <body class="main-layout">
-    <!-- loader  -->
+    <!-- loader -->
     <div class="loader_bg">
       <div class="loader"><img src="images/loading.gif" alt="#"/></div>
     </div>
-    <!-- end loader -->
 
     <!-- header -->
     <header>
       @includeIf('home.header')
     </header>
-    <!-- end header inner -->
 
     <section class="room_details_section">
       <div class="container">
@@ -154,6 +175,7 @@
         </div>
 
         <div class="row">
+          <!-- Détails chambre -->
           <div class="col-lg-8 col-md-7">
             <div class="room_detail_card">
               <div class="room_detail_img_wrap">
@@ -184,41 +206,131 @@
             </div>
           </div>
 
+          <!-- Formulaire réservation -->
           <div class="col-lg-4 col-md-5">
             <div class="booking_side_card">
-              <h3 class="booking_side_title">Room Summary</h3>
-              <p class="booking_side_sub">
-                Booking options will appear in this section.
-              </p>
+              <h1 class="booking_title">Book Room</h1>
 
-              <div class="summary_row">
-                <span>Selected Room</span>
-                <strong>{{ $room->room_title }}</strong>
-              </div>
-              <div class="summary_row">
-                <span>Room Type</span>
-                <strong>{{ ucfirst($room->room_type) }}</strong>
-              </div>
-              <div class="summary_row">
-                <span>Free Wifi</span>
-                <strong>{{ ucfirst($room->wifi) }}</strong>
-              </div>
-              <div class="summary_row">
-                <span>Price</span>
-                <strong>{{ $room->price }}$</strong>
-              </div>
+              @if(session()->has('message'))
+                <div
+                  class="alert {{ str_contains(session('message'), 'already booked') ? 'alert-danger' : 'alert-success' }} alert-dismissible fade show"
+                  role="alert"
+                >
+                  {{ session()->get('message') }}
+                  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                </div>
+              @endif
 
-              <!-- Section réservée au formulaire de réservation -->
+              @if($errors->any())
+                <ul class="error_list">
+                  @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              @endif
+
+              <form action="{{ url('add_booking', $room->id) }}" method="POST">
+                @csrf
+
+                <div class="booking_field">
+                  <label>Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    @if(Auth::id()) value="{{ Auth::user()->name }}" @endif
+                    required
+                  >
+                </div>
+
+                <div class="booking_field">
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    @if(Auth::id()) value="{{ Auth::user()->email }}" @endif
+                    required
+                  >
+                </div>
+
+                <div class="booking_field">
+                  <label>Phone</label>
+                  <input
+                    type="number"
+                    name="phone"
+                    @if(Auth::id()) value="{{ Auth::user()->phone }}" @endif
+                    required
+                  >
+                </div>
+
+                <div class="booking_field">
+                  <label>Start Date</label>
+                  <input type="date" name="start_date" id="startDate" required>
+                </div>
+
+                <div class="booking_field">
+                  <label>End Date</label>
+                  <input type="date" name="end_date" id="endDate" required>
+                </div>
+
+                <div class="booking_submit">
+                  <input type="submit" class="btn_book_room" value="Book Room">
+                </div>
+              </form>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!--  footer -->
+    <!-- footer -->
     @includeIf('home.footer')
-    <!-- end footer -->
 
     @includeIf('home.js')
+
+    <script type="text/javascript">
+      $(function () {
+        const dtToday = new Date();
+        const yyyy = dtToday.getFullYear();
+        const mm = String(dtToday.getMonth() + 1).padStart(2, '0');
+        const dd = String(dtToday.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+
+        const $start = $('#startDate');
+        const $end = $('#endDate');
+
+        $start.attr('min', todayStr);
+        $end.attr('min', todayStr);
+
+        function addDays(dateStr, days) {
+          const [y, m, d] = dateStr.split('-').map(Number);
+          const dt = new Date(y, m - 1, d + days);
+          const ny = dt.getFullYear();
+          const nm = String(dt.getMonth() + 1).padStart(2, '0');
+          const nd = String(dt.getDate()).padStart(2, '0');
+          return `${ny}-${nm}-${nd}`;
+        }
+
+        $start.on('change', function () {
+          const startVal = $(this).val();
+          if (!startVal) {
+            $end.attr('min', todayStr);
+            return;
+          }
+          const minEndVal = addDays(startVal, 1);
+          $end.attr('min', minEndVal);
+          if ($end.val() && $end.val() < minEndVal) {
+            $end.val('');
+          }
+        });
+
+        $(document).on('click', '.alert .close', function () {
+          $(this).closest('.alert').fadeOut(200, function () {
+            $(this).remove();
+          });
+        });
+      });
+    </script>
   </body>
 </html>

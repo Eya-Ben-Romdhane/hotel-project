@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 // Page d'accueil publique
 Route::get('/', [AdminController::class, 'home'])->name('welcome');
 
-// Espace connecté : redirige selon le type d'utilisateur (user / admin)
+// Espace connecté (user / admin)
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
     Route::get('/home', [AdminController::class, 'index'])->name('home');
     Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
@@ -21,5 +21,12 @@ Route::get('/room_delete/{id}', [AdminController::class, 'room_delete']);
 Route::get('/room_update/{id}', [AdminController::class, 'room_update']);
 Route::post('/edit_room/{id}', [AdminController::class, 'edit_room']);
 
-// Public Room Details
+// Admin Bookings Management (Affichage, Suppression, Approve & Reject)
+Route::get('/bookings', [AdminController::class, 'bookings']);
+Route::get('/delete_booking/{id}', [AdminController::class, 'delete_booking']);
+Route::get('/approve_book/{id}', [AdminController::class, 'approve_book']);
+Route::get('/reject_book/{id}', [AdminController::class, 'reject_book']);
+
+// Public Room Details & Booking
 Route::get('/room_details/{id}', [HomeController::class, 'room_details']);
+Route::post('/add_booking/{id}', [HomeController::class, 'add_booking']);
